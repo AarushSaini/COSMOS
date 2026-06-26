@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>COSMOS - Space Intelligence Console</title>
+    <!-- Fonts and Icons -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <!-- KaTeX math rendering assets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="if(window.renderChatMessages) window.renderChatMessages();"></script>
+    <link rel="stylesheet" href="style.css?v=2.4.8">
+</head>
+
+<body class="bg-[#0b0e15] text-on-background antialiased selection:bg-primary-container/30">
+
+    <!-- Starfield particle effect canvas -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Outer radial cosmic gradient -->
+    <div class="cosmic-bg"></div>
+
+    <div class="app-container">
+
+        <!-- Voyager Console Sidebar -->
+        <aside class="sidebar" id="sidebar-panel">
+            <!-- Header -->
+            <div style="padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box;">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(0, 227, 253, 0.3); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0, 227, 253, 0.2); flex-shrink: 0;">
+                        <img src="Logo.jpeg" style="width: 100%; height: 100%; object-fit: cover;" alt="COSMOS Logo">
+                    </div>
+                    <div>
+                        <h2
+                            style="font-weight: 700; color: var(--white); font-size: 18px; line-height: 1.2; letter-spacing: 0.05em;">
+                            COSMOS</h2>
+                        <p
+                            style="color: var(--outline); font-size: 9px; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">
+                            EXPLORE. CHAT. GROW.</p>
+                    </div>
+                </div>
+                <button id="btn-collapse-sidebar" class="toggle-btn" style="display: flex; width: 32px; height: 32px; border: none; background: transparent; color: var(--outline); cursor: pointer;" title="Collapse Sidebar">
+                    <span class="material-symbols-outlined" style="font-size: 20px;">keyboard_double_arrow_left</span>
+                </button>
+            </div>
+
+            <!-- New Exploration Button -->
+            <div style="padding: 0 24px; margin-bottom: 24px;">
+                <button class="btn-primary" id="btn-new-chat">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                    New Exploration
+                </button>
+            </div>
+
+            <!-- Categories Navigation -->
+            <nav class="custom-scrollbar"
+                style="flex: 1; overflow-y: auto; padding: 0 16px; display: flex; flex-direction: column; gap: 4px;">
+                <a class="nav-link active" href="#" data-view="chat">
+                    <span class="material-symbols-outlined">forum</span>
+                    Chat Console
+                </a>
+                <a class="nav-link" href="#" data-view="planets">
+                    <span class="material-symbols-outlined">public</span>
+                    Planets Explorer
+                </a>
+                <a class="nav-link" href="#" data-view="satellites">
+                    <span class="material-symbols-outlined">satellite_alt</span>
+                    Satellites
+                </a>
+                <a class="nav-link" href="#" data-view="missions">
+                    <span class="material-symbols-outlined">rocket_launch</span>
+                    Space Missions
+                </a>
+
+                <!-- Recent Logs Section -->
+                <div
+                    style="padding: 24px 16px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: var(--outline-variant); text-transform: uppercase; letter-spacing: 0.2em;">
+                    <span>Exploration Logs</span>
+                    <button id="btn-delete-all-chats" style="background: none; border: none; color: var(--outline); cursor: pointer; display: flex; align-items: center; padding: 2px;" title="Clear All Logs">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">delete_sweep</span>
+                    </button>
+                </div>
+                <div id="recent-logs-list" style="display: flex; flex-direction: column; gap: 4px;">
+                    <!-- Dynamically populated from localstorage -->
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div
+                style="padding: 24px; border-top: 1px solid rgba(255, 255, 255, 0.05); display: flex; flex-direction: column; gap: 8px;">
+                <a class="nav-link" href="#" id="sidebar-login-btn"
+                    style="text-transform: none; font-size: 13px; letter-spacing: normal;">
+                    <span class="material-symbols-outlined">account_circle</span>
+                    Pilot Dashboard
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Viewport -->
+        <div class="main-viewport">
+
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <!-- Sidebar Toggle (Mobile only) -->
+                    <button class="toggle-btn sidebar-toggle" id="sidebar-toggle-btn">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <span class="text-gradient"
+                            style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 900; letter-spacing: 0.05em;">COSMOS</span>
+                        <span class="glass-panel"
+                            style="padding: 2px 8px; border-radius: var(--border-radius-full); font-family: monospace; font-size: 11px; color: var(--primary);">v2.4.2</span>
+                        <span class="glass-panel" id="ai-status-badge"
+                            style="padding: 2px 8px; border-radius: var(--border-radius-full); font-family: monospace; font-size: 11px; color: var(--outline); display: flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                            <span class="status-dot" style="width: 6px; height: 6px; border-radius: 50%; background: var(--outline); display: inline-block; transition: all 0.3s ease;"></span>
+                            AI Link: Verifying
+                        </span>
+                    </div>
+                </div>
+
+                <!-- User profile & toggle states -->
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <!-- Settings Button -->
+                    <button class="toggle-btn" id="settings-toggle-btn" style="display: flex;" title="System Settings">
+                        <span class="material-symbols-outlined">settings</span>
+                    </button>
+                    <!-- Profile Avatar Dashboard link -->
+                    <button class="toggle-btn" id="header-profile-btn"
+                        style="display: flex; overflow: hidden; border: 1px solid var(--outline-variant);"
+                        title="Pilot Profile">
+                        <img id="header-avatar" alt="User Avatar" class="w-full h-full object-cover"
+                            src="https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=80"
+                            style="width:100%; height:100%; border-radius: 50%; object-fit: cover;" />
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-split">
+
+                <!-- Chat View (Active by default) -->
+                <div class="chat-canvas dashboard-view active" id="view-chat" style="padding: 0;">
+                    <!-- Cosmic Chat messages stream -->
+                    <div class="chat-history-container custom-scrollbar" id="chat-messages-container">
+
+                        <!-- Welcome Splash -->
+                        <div id="welcome-splash"
+                            style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px 24px; margin-top: 10px;">
+                            <div style="position: relative; margin-bottom: 16px;">
+                                <div
+                                    style="width: 72px; height: 72px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(0, 227, 253, 0.35); box-shadow: 0 0 20px rgba(0, 227, 253, 0.2); position: relative; z-index: 2;">
+                                    <img src="Logo.jpeg" style="width: 100%; height: 100%; object-fit: cover;"
+                                        alt="COSMOS Logo">
+                                </div>
+                                <div
+                                    style="position: absolute; inset: -8px; border-radius: 20px; background: linear-gradient(135deg, var(--primary), var(--primary-container)); opacity: 0.3; filter: blur(10px); animation: pulseGlow 4s infinite alternate; z-index: 1;">
+                                </div>
+                            </div>
+                            <h1 class="text-gradient"
+                                style="font-size: 32px; font-weight: 900; margin-bottom: 4px; letter-spacing: 0.05em;">
+                                Welcome to COSMOS</h1>
+                            <p
+                                style="font-size: 10px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.2em; font-family: 'Space Grotesk', sans-serif; margin-bottom: 12px; font-weight: 700;">
+                                Explore. Connect. Grow.</p>
+                            <p
+                                style="font-size: 14px; color: var(--outline); max-width: 520px; margin-bottom: 24px; line-height: 1.5;">
+                                Your cosmic intelligence assistant. Analyze planetary telemetry, trace artificial satellite configurations, and explore historical space missions.
+                            </p>
+
+                            <!-- Suggested Bento Prompt Chips -->
+                            <div class="bento-grid" style="margin-top: 12px; gap: 12px;">
+                                <div class="bento-card glass-panel" style="padding: 16px;"
+                                    data-prompt="What is a black hole? Explain event horizons.">
+                                    <span class="material-symbols-outlined"
+                                        style="color: var(--secondary); font-size: 20px;">cyclone</span>
+                                    <h3
+                                        style="font-weight: 700; color: var(--white); font-size: 14px; margin-bottom: 2px;">
+                                        What is a black hole?</h3>
+                                    <p style="font-size: 11px; color: var(--outline);">Explain event horizons and
+                                        singularity physics.</p>
+                                </div>
+                                <div class="bento-card glass-panel" style="padding: 16px;"
+                                    data-prompt="Summarize the Voyager 1 and 2 missions.">
+                                    <span class="material-symbols-outlined"
+                                        style="color: var(--tertiary); font-size: 20px;">rocket</span>
+                                    <h3
+                                        style="font-weight: 700; color: var(--white); font-size: 14px; margin-bottom: 2px;">
+                                        Explain Voyager Missions</h3>
+                                    <p style="font-size: 11px; color: var(--outline);">Summarize path and current
+                                        interstellar status.</p>
+                                </div>
+                                <div class="bento-card glass-panel" style="padding: 16px;"
+                                    data-prompt="Calculate orbit speed of a satellite around Earth at 400km altitude.">
+                                    <span class="material-symbols-outlined" style="color: var(--primary); font-size: 20px;">hub</span>
+                                    <h3
+                                        style="font-weight: 700; color: var(--white); font-size: 14px; margin-bottom: 2px;">
+                                        Orbital Mechanics</h3>
+                                    <p style="font-size: 11px; color: var(--outline);">Math formulas for satellite
+                                        speeds and periods.</p>
+                                </div>
+                                <div class="bento-card glass-panel" style="padding: 16px;"
+                                    data-prompt="Compare planetary sizes and masses of Jupiter vs Earth.">
+                                    <span class="material-symbols-outlined"
+                                        style="color: var(--secondary-container); font-size: 20px;">satellite_alt</span>
+                                    <h3
+                                        style="font-weight: 700; color: var(--white); font-size: 14px; margin-bottom: 2px;">
+                                        Planetary telemetry</h3>
+                                    <p style="font-size: 11px; color: var(--outline);">Examine physical properties of
+                                        solar bodies.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages Dynamically Generated Here -->
+                        <div id="chat-messages-wrapper"
+                            style="display: flex; flex-direction: column; width: 100%; max-width: 900px; margin: 0 auto; padding-bottom: 24px;">
+                        </div>
+                    </div>
+
+                    <!-- Input Dock -->
+                    <div class="input-dock">
+                        <div class="input-container-outer">
+                            <div class="input-glow-bg"></div>
+                            <div class="input-box">
+                                <button class="toggle-btn" id="attach-file-btn"
+                                    style="display: flex; color: var(--outline);" title="Attach telemetry log">
+                                    <span class="material-symbols-outlined">attach_file</span>
+                                </button>
+                                <textarea id="chat-input" placeholder="Ask anything about space physics or math..."
+                                    rows="1"></textarea>
+                                <div
+                                    style="display: flex; align-items: center; gap: 4px; padding-bottom: 4px; padding-right: 4px;">
+                                    <button class="toggle-btn mic-btn" id="mic-btn" style="display: flex;"
+                                        title="Voice Dictation">
+                                        <span class="material-symbols-outlined">mic</span>
+                                    </button>
+                                    <button class="btn-primary" id="btn-send-message"
+                                        style="width: 44px; height: 44px; padding: 0; border-radius: var(--border-radius-full); box-shadow: 0 0 10px rgba(135,129,255,0.4);"
+                                        title="Send transmission">
+                                        <span class="material-symbols-outlined">send</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 8px;">
+                                <span
+                                    style="font-size: 10px; color: rgba(145, 143, 161, 0.4); text-transform: uppercase; letter-spacing: 0.15em; font-family: monospace;">
+                                    COSMOS restricts operations to space science & mathematical telemetry.
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Planets Explorer View -->
+                <div class="dashboard-view" id="view-planets">
+                    <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+                            <div>
+                                <h2 style="font-size: 28px; font-weight: 700; color: var(--white);">Planets Telemetry</h2>
+                                <p style="color: var(--outline); font-size: 14px;">Physical indices and telemetry parameters of major solar bodies.</p>
+                            </div>
+                            <button class="btn-secondary" id="btn-compare-planets" style="height: 38px; font-size: 13px; display: flex; align-items: center; gap: 8px;">
+                                <span class="material-symbols-outlined" style="font-size: 18px;">compare_arrows</span>
+                                Compare Planets
+                            </button>
+                        </div>
+                        <div class="grid-cols-3" id="planets-grid">
+                            <!-- Dynamically created planetary cards -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Satellites Explorer View -->
+                <div class="dashboard-view" id="view-satellites">
+                    <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+                            <div>
+                                <h2 style="font-size: 28px; font-weight: 700; color: var(--white);">Satellites Directory</h2>
+                                <p style="color: var(--outline); font-size: 14px;">Explore the key human-made satellites orbiting Earth and exploring deep space.</p>
+                            </div>
+                            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                                <button class="btn-secondary" id="btn-compare-satellites" style="height: 38px; font-size: 13px; display: flex; align-items: center; gap: 8px;">
+                                    <span class="material-symbols-outlined" style="font-size: 18px;">compare_arrows</span>
+                                    Compare Satellites
+                                </button>
+                                <div style="position: relative; display: flex; align-items: center; min-width: 250px;">
+                                    <span class="material-symbols-outlined" style="position: absolute; left: 12px; color: var(--outline); font-size: 18px;">search</span>
+                                    <input type="text" class="form-input" id="search-satellites" placeholder="Filter satellites..." style="padding-left: 40px; height: 38px;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid-cols-3" id="satellites-grid">
+                            <!-- Dynamically created satellite cards -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Space Missions View -->
+                <div class="dashboard-view" id="view-missions">
+                    <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+                        <div>
+                            <h2 style="font-size: 28px; font-weight: 700; color: var(--white);">Historical Space
+                                Missions</h2>
+                            <p style="color: var(--outline); font-size: 14px;">Time logs and telemetry indices of deep
+                                space spacecraft.</p>
+                        </div>
+                        <!-- Filter & Search Controls -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="mission-filters">
+                                <button class="btn-secondary active" data-filter="all" style="font-size: 11px; padding: 6px 14px; border-radius: 20px; border-color: var(--primary);">All Missions</button>
+                                <button class="btn-secondary" data-filter="lander" style="font-size: 11px; padding: 6px 14px; border-radius: 20px;">Landers & Rovers</button>
+                                <button class="btn-secondary" data-filter="telescope" style="font-size: 11px; padding: 6px 14px; border-radius: 20px;">Observatories</button>
+                                <button class="btn-secondary" data-filter="probe" style="font-size: 11px; padding: 6px 14px; border-radius: 20px;">Deep Probes</button>
+                            </div>
+                        </div>
+
+                        <div class="mission-timeline-container">
+                            <div class="mission-timeline-line"></div>
+                            <div style="display: flex; flex-direction: column; gap: 24px;" id="missions-timeline-list">
+                                <!-- Dynamically populated timeline cards -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-content glass-panel-active" style="text-align: center;">
+            <div style="display: flex; justify-content: flex-end; margin-top: -16px; margin-right: -16px;">
+                <button class="toggle-btn" id="btn-close-login" style="border:none; background:none;">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div
+                style="width: 60px; height: 60px; border-radius: 50%; background: rgba(135,129,255,0.1); border: 1px solid var(--primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 0 15px rgba(135,129,255,0.2);">
+                <span class="material-symbols-outlined" style="color: var(--primary); font-size: 28px;">lock</span>
+            </div>
+            <h2 style="font-size: 24px; color: var(--white); margin-bottom: 8px;">Pilot Authentication</h2>
+            <p style="color: var(--outline); font-size: 13px; margin-bottom: 24px;">Establish secure connection to
+                Voyager Console.</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label">Pilot Identity (Callsign)</label>
+                    <input class="form-input" type="text" id="login-username" value="Vanguard-Alpha" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Entanglement Passcode</label>
+                    <input class="form-input" type="password" id="login-password" value="admin123" required>
+                </div>
+                <button class="btn-primary" type="submit" style="margin-top: 8px;">
+                    Establish Link
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Dashboard / Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-content glass-panel-active" style="max-height: 85vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: flex-end; margin-top: -16px; margin-right: -16px;">
+                <button class="toggle-btn" id="btn-close-settings" style="border:none; background:none;">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="profile-panel">
+                <img id="dashboard-avatar" alt="Avatar" class="profile-avatar"
+                    src="https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=80">
+                <div>
+                    <h3 id="dashboard-username" style="font-size: 20px; color: var(--white); font-weight: 700;">
+                        Vanguard-Alpha</h3>
+                    <p
+                        style="color: var(--secondary); font-size: 11px; font-family: monospace; letter-spacing: 0.1em; margin-top: 2px;">
+                        COSMIC OPERATOR</p>
+                </div>
+            </div>
+
+            <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                <h4
+                    style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; color: var(--white); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px;">
+                    Console Parameters</h4>
+
+                <div class="form-group">
+                    <label class="form-label">Pilot Callsign (Username)</label>
+                    <input class="form-input" type="text" id="settings-username" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Entanglement Passcode</label>
+                    <input class="form-input" type="password" id="settings-password" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Pilot Avatar Profile</label>
+                    <div class="avatar-options-grid" id="avatar-options-container">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">API Model Select</label>
+                    <select class="form-input" id="settings-model">
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recommended)</option>
+                        <option value="gemini-2.5-flash-lite">Gemini 2.5-Lite (Fast)</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (Powerful)</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <span style="font-size: 13px; color: var(--on-surface-variant);">Readout Synthesizer (TTS)</span>
+                    <input type="checkbox" id="settings-tts"
+                        style="cursor: pointer; width: 18px; height: 18px; accent-color: var(--primary-container);">
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <span style="font-size: 13px; color: var(--on-surface-variant);">UI Sound Effects</span>
+                    <input type="checkbox" id="settings-sound"
+                        style="cursor: pointer; width: 18px; height: 18px; accent-color: var(--primary-container);">
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 16px;">
+                    <button class="btn-secondary" id="btn-logout"
+                        style="flex: 1; border-color: rgba(239, 68, 68, 0.3); color: #ffb4ab;">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">logout</span>
+                        Sign Out
+                    </button>
+                    <button class="btn-primary" id="btn-save-settings" style="flex: 1.5; font-size: 13px;">
+                        Save Parameters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Planet Detail Modal -->
+    <div class="modal-overlay" id="planet-detail-modal">
+        <div class="modal-content glass-panel-active" style="max-width: 600px; border-radius: 24px; position: relative;">
+            <div style="display: flex; justify-content: flex-end; position: absolute; right: 24px; top: 24px; z-index: 10;">
+                <button class="toggle-btn" id="btn-close-planet-detail" style="border:none; background:none; display:flex;">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <div id="planet-detail-content" style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Satellite Detail Modal -->
+    <div class="modal-overlay" id="satellite-detail-modal">
+        <div class="modal-content glass-panel-active" style="max-width: 600px; border-radius: 24px; position: relative;">
+            <div style="display: flex; justify-content: flex-end; position: absolute; right: 24px; top: 24px; z-index: 10;">
+                <button class="toggle-btn" id="btn-close-satellite-detail" style="border:none; background:none; display:flex;">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <div id="satellite-detail-content" style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Detail Modal -->
+    <div class="modal-overlay" id="mission-detail-modal">
+        <div class="modal-content glass-panel-active" style="max-width: 650px; border-radius: 24px; position: relative; padding: 24px;">
+            <div style="display: flex; justify-content: flex-end; position: absolute; right: 24px; top: 24px; z-index: 10;">
+                <button class="toggle-btn" id="btn-close-mission-detail" style="border:none; background:none; display:flex;">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <div id="mission-detail-content" style="display: flex; flex-direction: column; gap: 16px;">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Compare Telemetry Modal -->
+    <div class="modal-overlay" id="compare-modal">
+        <div class="modal-content glass-panel-active" style="max-width: 700px; border-radius: 24px; position: relative; padding: 28px;">
+            <div style="display: flex; justify-content: flex-end; position: absolute; right: 24px; top: 24px; z-index: 10;">
+                <button class="toggle-btn" id="btn-close-compare" style="border:none; background:none; display:flex;">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <h2 style="font-size: 24px; color: var(--white); font-family: 'Space Grotesk', sans-serif; font-weight: 700; margin-bottom: 4px;">Telemetry Comparator</h2>
+            <p style="color: var(--outline); font-size: 13px; margin-bottom: 24px;">Select two cosmic bodies to cross-analyze their parameters side-by-side.</p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" id="compare-select-a-label">Body A</label>
+                    <select class="form-input" id="compare-select-a">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" id="compare-select-b-label">Body B</label>
+                    <select class="form-input" id="compare-select-b">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+            </div>
+            
+            <div id="compare-results-container" style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 20px; max-height: 350px; overflow-y: auto;" class="custom-scrollbar">
+                <!-- Telemetry comparison table generated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Strict Guardrail Alert Toast -->
+    <div class="toast-alert" id="guardrail-toast">
+        <span class="material-symbols-outlined" style="color: #ff5b5b; font-size: 20px;">warning</span>
+        <div>
+            <strong style="display: block; font-family: 'Space Grotesk', sans-serif;">System Intercept</strong>
+            <span>COSMOS Console restricts operations to Space Science & Mathematics.</span>
+        </div>
+    </div>
+
+    <!-- App JavaScript Modules -->
+    <script src="sound.js?v=2.4.8"></script>
+    <script src="app.js?v=2.4.8"></script>
+</body>
+
+</html>
